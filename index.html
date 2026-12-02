@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF3FA">
+<meta name="robots" content="noindex">
+<title>Titan · Energy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="word">Titan</span>
+    <span class="st" id="st"><i></i><span id="st-text">Not connected</span></span>
+  </div>
+  <button class="hbtn ghost" id="edit-btn" type="button" aria-label="Customize dashboard">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="hbtn dark" id="menu-btn" type="button">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Details
+  </button>
+</header>
+
+<div class="editbar" id="editbar">
+  <span>Reorder, resize or remove cards. Add more at the end.</span>
+  <button type="button" id="edit-done">Done</button>
+</div>
+
+<main class="dash" id="dash"></main>
+
+<footer class="foot">Read-only view. Nothing here can change the display or the meter.</footer>
+
+<div class="overlay side" id="menu" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <nav class="panel" aria-label="Details">
+    <div class="phead">
+      <h2>Details</h2>
+      <button class="round" type="button" data-close aria-label="Close menu">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="tiles" id="menu-tiles"></div>
+    <div class="dev">
+      <div class="devh"><b>Display</b><span id="dv-state">--</span></div>
+      <div><span>Wi-Fi</span><span id="dv-wifi">--</span></div>
+      <div><span>CT setting</span><span id="dv-ct">--</span></div>
+      <div><span>Meter clock</span><span id="dv-clock">--</span></div>
+      <div><span>Firmware</span><span id="dv-fw">--</span></div>
+    </div>
+    <div class="mrow">
+      <button type="button" class="soft" id="m-edit">Customize dashboard</button>
+      <button type="button" class="soft" id="m-conn">Connection</button>
+    </div>
+  </nav>
+</div>
+
+<div class="overlay sheet" id="sheet" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="phead">
+      <h2 id="sheet-title"></h2>
+      <button class="round" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="sheet-body"></div>
+  </section>
+</div>
+
+<dialog id="setup">
+  <form method="dialog" id="setup-form">
+    <h2>Connect</h2>
+    <p class="note">Use the <b>view-only</b> broker login, not the display's own.</p>
+    <label>Broker address<input name="url" placeholder="wss://xxxx.s1.eu.hivemq.cloud:8884/mqtt" required autocomplete="off" spellcheck="false"></label>
+    <label>User name<input name="user" autocomplete="username" spellcheck="false"></label>
+    <label>Password<input name="pass" type="password" autocomplete="current-password"></label>
+    <label>Display ID<input name="id" placeholder="titan-xxxx" required spellcheck="false"></label>
+    <label class="check"><input type="checkbox" name="remember"> Remember password on this device</label>
+    <div class="err" id="setup-err"></div>
+    <div class="row">
+      <button type="button" class="soft" id="demo">Try demo data</button>
+      <button type="submit" class="go">Connect</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="mqtt-lite.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
