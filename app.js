@@ -5,6 +5,7 @@
  *   titan/<id>/live    every few seconds, retained: {t, day, hz, v[4], vll[4], a[4], kw[4], kvar[4], kva[4],
  *                      pf[4], thdv[4], thdi[4], unb[2], e{imp, exp, kvah, ind, cap, kvarh}, dmd, ct, fw, rssi}
  *                      Arrays are R, Y, B, total (or average). Negative kW = export. null = not known.
+ *                      demo: true = made-up values sent while the meter has not answered since start-up.
  *   titan/<id>/days    hourly, retained: {d: [[day, imp kWh, exp kWh, max kW], ...]}, day = local days since 1970
  *   titan/<id>/status  retained: "online" or "offline" (the broker sends "offline" when the display drops)
  *
@@ -387,7 +388,8 @@
       const kw = at(L.kw, 3);
       const dir = kw === null ? "none" : Math.abs(kw) < 0.005 ? "idle" : kw < 0 ? "exp" : "imp";
       c.dataset.dir = dir;
-      q(".fdir").textContent = {none: "No reading", idle: "No power flow", exp: "Exporting to grid", imp: "Importing from grid"}[dir];
+      q(".fdir").textContent = (L.demo === true ? "Demo · " : "") +
+        {none: "No reading", idle: "No power flow", exp: "Exporting to grid", imp: "Importing from grid"}[dir];
       q(".fkw").textContent = kw === null ? "--" : fmt(Math.abs(kw), kwDec(kw));
       q(".fpf").textContent = fmt(at(L.pf, 3), 3);
       q(".fhz").textContent = fmt(num(L.hz), 2) + " Hz";
@@ -729,7 +731,9 @@
         cls = "off"; txt = S.at ? "Display offline · last data " + ago(age) : "Display offline";
       } else if (!S.at) {
         txt = "Waiting for the display";
-      } else if (age < 20000) {
+      } else if (age < 30000 && S.live && S.live.demo === true) {
+        cls = "demo"; txt = "Demo from display, meter not connected · updated " + ago(age);
+      } else if (age < 30000) {
         cls = "live"; txt = "Live · updated " + ago(age);
       } else {
         cls = "stale"; txt = "Last data " + ago(age);
