@@ -366,7 +366,7 @@
 
   // Static markup only: values are filled in with textContent.
   const FLOW_HTML =
-    '<div class="flowtop"><div><span class="fdir">Waiting for data</span><div class="big"><b class="fkw">--</b><small>kW</small></div></div>' +
+    '<div class="flowwrap"><div class="flowin"><div class="flowtop"><div><span class="fdir">Waiting for data</span><div class="big"><b class="fkw">--</b><small>kW</small></div></div>' +
     '<span class="chip">PF <b class="fpf">--</b><br><span class="fhz">--</span></span></div>' +
     '<svg class="flowsvg" viewBox="0 10 350 160" role="img" aria-label="Power flow between the solar plant, the meter and the building">' +
     '<path d="M86 48 C176 48 174 132 264 132" fill="none" stroke="#E3EBF7" stroke-width="12" stroke-linecap="round"/>' +
@@ -379,7 +379,7 @@
     '<circle class="gnode" cx="300" cy="132" r="36" fill="#DBE7FE"/>' +
     '<circle cx="312" cy="113" r="5" fill="#F59E0B"/>' +
     '<path d="M283 144 L289 128 H317 L311 144 Z M286 136 H314 M298.3 128 L292.3 144 M307.7 128 L301.7 144 M297 144 V151 M292 151 H302" stroke="#1D4ED8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<text x="50" y="102" text-anchor="middle">Building</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Solar</text></svg>';
+    '<text x="50" y="102" text-anchor="middle">Building</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Solar</text></svg></div></div>';
 
   function flowCard(c) {
     c.insertAdjacentHTML("beforeend", FLOW_HTML);

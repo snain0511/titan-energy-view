@@ -168,6 +168,13 @@ body.editing .editbar { display: flex; }
 .chip b { color: var(--ink); }
 .flowsvg { display: block; width: 100%; max-width: 400px; height: auto; margin: 2px auto 0; }
 .flowsvg text { fill: var(--muted); font-size: 12.5px; font-family: Inter, sans-serif; }
+/* wide card: number on the left, diagram beside it instead of under it */
+.flowwrap { container-type: inline-size; }
+@container (min-width: 540px) {
+  .flowin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+  .flowin .flowtop { flex-direction: column; gap: 12px; }
+  .flowin .flowsvg { max-width: 440px; margin: 0 0 0 auto; }
+}
 .fl { stroke-dasharray: 3 13; animation: flow 1.1s linear infinite; stroke: var(--blue); }
 @keyframes flow { to { stroke-dashoffset: -32; } }
 [data-dir=imp] .fl { stroke: var(--amber); animation-direction: reverse; }
