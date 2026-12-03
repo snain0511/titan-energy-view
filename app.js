@@ -891,12 +891,22 @@
     renderStatus();
   }
 
+  // A shared link carries a read-only login, so whoever has the link sees the readings without typing:
+  //   #id=titan-xxxx&u=<user>&p=<password>[&url=wss://...]   (after #, so it is never sent to the web server)
+  function linkCfg() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get("id") || !h.get("p")) return null;
+    return {url: h.get("url") || "wss://k91e6c19.ala.asia-southeast1.emqxsl.com:8084/mqtt",
+            user: h.get("u") || "", pass: h.get("p"), id: h.get("id")};
+  }
+
   // ---------- start ----------
   loadLayout();
   buildMenu();
   renderDash();
-  const cfg = loadCfg();
+  const cfg = loadCfg(), link = linkCfg();
   if (new URLSearchParams(location.search).has("demo")) startDemo();
+  else if (link) connect(link);
   else if (cfg && cfg.url && cfg.id && (cfg.pass || !cfg.user)) connect(cfg);
   else openSetup();
 })();
