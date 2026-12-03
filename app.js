@@ -900,13 +900,16 @@
             user: h.get("u") || "", pass: h.get("p"), id: h.get("id")};
   }
 
+  // Built-in public viewer: anyone who opens the page sees the readings, no login.
+  // This password is public on purpose. In EMQX, "titan-viewer" may ONLY subscribe to titan/titan-e9a8/#.
+  const VIEWER = {url: "wss://k91e6c19.ala.asia-southeast1.emqxsl.com:8084/mqtt",
+                  user: "titan-viewer", pass: "DmwAmvyUqPk7zezzNBkn", id: "titan-e9a8"};
+
   // ---------- start ----------
   loadLayout();
   buildMenu();
   renderDash();
-  const cfg = loadCfg(), link = linkCfg();
+  const link = linkCfg();
   if (new URLSearchParams(location.search).has("demo")) startDemo();
-  else if (link) connect(link);
-  else if (cfg && cfg.url && cfg.id && (cfg.pass || !cfg.user)) connect(cfg);
-  else openSetup();
+  else connect(link || VIEWER);
 })();
