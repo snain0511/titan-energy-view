@@ -368,18 +368,18 @@
   const FLOW_HTML =
     '<div class="flowtop"><div><span class="fdir">Waiting for data</span><div class="big"><b class="fkw">--</b><small>kW</small></div></div>' +
     '<span class="chip">PF <b class="fpf">--</b><br><span class="fhz">--</span></span></div>' +
-    '<svg class="flowsvg" viewBox="0 10 350 160" role="img" aria-label="Power flow between your site, the meter and the grid">' +
+    '<svg class="flowsvg" viewBox="0 10 350 160" role="img" aria-label="Power flow between the solar plant, the meter and the building">' +
     '<path d="M86 48 C176 48 174 132 264 132" fill="none" stroke="#E3EBF7" stroke-width="12" stroke-linecap="round"/>' +
     '<path class="fl" d="M86 48 C176 48 174 132 264 132" fill="none" stroke-width="5" stroke-linecap="round"/>' +
     '<circle cx="50" cy="48" r="36" fill="#EEF3FA"/>' +
-    '<path d="M35 53 L50 39 L65 53 M39 50 V64 H61 V50" stroke="#0B1B33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M45 33 l2 -5 m5 5 l2 -5" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M37 66 V32 H63 V66 M31 66 H69 M43 39 H46 M54 39 H57 M43 47 H46 M54 47 H57 M47 66 V57 H53 V66" stroke="#0B1B33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<rect x="148" y="70" width="54" height="40" rx="14" fill="#FFFFFF" stroke="#C9D7EE" stroke-width="1.5"/>' +
     '<rect x="161" y="79" width="28" height="12" rx="3" fill="none" stroke="#0B1B33" stroke-width="1.6"/>' +
     '<path d="M163 100 H187" stroke="#0B1B33" stroke-width="1.6" stroke-linecap="round"/>' +
     '<circle class="gnode" cx="300" cy="132" r="36" fill="#DBE7FE"/>' +
-    '<path d="M300 113 L291 150 M300 113 L309 150 M293 140 H307 M295 129 H305 M288 123 H312" stroke="#1D4ED8" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<text x="50" y="102" text-anchor="middle">Your site</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Grid</text></svg>';
+    '<circle cx="312" cy="113" r="5" fill="#F59E0B"/>' +
+    '<path d="M283 144 L289 128 H317 L311 144 Z M286 136 H314 M298.3 128 L292.3 144 M307.7 128 L301.7 144 M297 144 V151 M292 151 H302" stroke="#1D4ED8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="50" y="102" text-anchor="middle">Building</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Solar</text></svg>';
 
   function flowCard(c) {
     c.insertAdjacentHTML("beforeend", FLOW_HTML);
@@ -389,7 +389,7 @@
       const dir = kw === null ? "none" : Math.abs(kw) < 0.005 ? "idle" : kw < 0 ? "exp" : "imp";
       c.dataset.dir = dir;
       q(".fdir").textContent = (L.demo === true ? "Demo · " : "") +
-        {none: "No reading", idle: "No power flow", exp: "Exporting to grid", imp: "Importing from grid"}[dir];
+        {none: "No reading", idle: "No power flow", exp: "Building to solar side", imp: "Solar to building"}[dir];
       q(".fkw").textContent = kw === null ? "--" : fmt(Math.abs(kw), kwDec(kw));
       q(".fpf").textContent = fmt(at(L.pf, 3), 3);
       q(".fhz").textContent = fmt(num(L.hz), 2) + " Hz";
