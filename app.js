@@ -8,6 +8,12 @@
  *                      demo: true = made-up values sent while the meter has not answered since start-up.
  *   titan/<id>/days    hourly, retained: {d: [[day, imp kWh, exp kWh, max kW], ...]}, day = local days since 1970
  *   titan/<id>/status  retained: "online" or "offline" (the broker sends "offline" when the display drops)
+ *   titan/<id>/alerts  retained: {t, a: [{k: key, x: text, s: since (Unix s)}]}, the warnings active now
+ *   titan/<id>/vapid   retained: the display's public key for phone notifications (base64url)
+ *   titan/<id>/push/<key>  written by this page, retained: {e: endpoint, p: p256dh, a: auth} of one phone
+ *
+ * Phone notifications are sent by the display itself (Web Push). On an iPhone they work once the page
+ * has been added to the Home Screen and opened from there.
  *
  * The dashboard is a list of cards the viewer chooses, kept in this browser (localStorage "titan.layout").
  */
@@ -16,9 +22,9 @@
 
   const $ = (id) => document.getElementById(id);
   const S = {live: null, at: 0, days: [], status: "", conn: "", trend: [], demo: false, edit: false,
-             open: new Set(), detail: null, range: 7, drange: 30, pick: -1};
+             open: new Set(), detail: null, range: 7, drange: 30, pick: -1, alerts: [], vapid: ""};
   const PH = ["R", "Y", "B"];
-  let client = null, demoTimer = null, cards = [], layout = [];
+  let client = null, demoTimer = null, cards = [], layout = [], curId = "";
 
   // ---------- helpers ----------
   const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
@@ -771,6 +777,10 @@
       renderDevice();
       return;
     }
+    if (kind === "vapid") {
+      S.vapid = text.trim();
+      return;
+    }
     let j;
     try {
       j = JSON.parse(text);
@@ -779,6 +789,124 @@
     }
     if (kind === "live") onLive(j);
     else if (kind === "days") onDays(j);
+    else if (kind === "alerts") onAlerts(j);
+  }
+
+  // ---------- warnings ----------
+  function onAlerts(j) {
+    S.alerts = j && Array.isArray(j.a) ? j.a.filter((a) => a && typeof a.x === "string") : [];
+    renderAlerts();
+  }
+  function renderAlerts() {
+    const box = $("alerts");
+    box.replaceChildren();
+    box.hidden = S.alerts.length === 0;
+    for (const a of S.alerts) {
+      const row = el("div", "alert");
+      row.appendChild(el("b", "", a.x));
+      const since = num(a.s) ? new Date(a.s * 1000).toLocaleTimeString("en-IN", {hour: "2-digit", minute: "2-digit"}) : "";
+      if (since) row.appendChild(el("span", "", "since " + since));
+      box.appendChild(row);
+    }
+    schedule();
+  }
+
+  // ---------- phone notifications ----------
+  const TEST_VAPID = "";  // set only in the test copy: a laptop key that stands in for the display
+  const pushMsg = (t) => { $("push-msg").textContent = t; };
+  const b64bytes = (s) => {
+    const b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(b, (c) => c.charCodeAt(0));
+  };
+  async function pushTopic(endpoint) {
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint)));
+    return "titan/" + curId + "/push/" + Array.from(h.slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  async function currentSub() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+    const reg = await navigator.serviceWorker.getRegistration();
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  async function refreshPush() {
+    const sub = await currentSub().catch(() => null);
+    $("m-push").textContent = sub ? "Turn off phone alerts" : "Turn on phone alerts";
+  }
+  $("m-push").onclick = async () => {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        const ios = /iPhone|iPad/.test(navigator.userAgent);
+        pushMsg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open Titan from the Home Screen and turn alerts on there."
+                    : "This browser cannot show notifications.");
+        return;
+      }
+      if (!client || !client.up) {
+        pushMsg("Not connected to the display yet. Try again in a moment.");
+        return;
+      }
+      const key = TEST_VAPID || S.vapid;
+      const old = await currentSub();
+      const oldKey = old && old.options && old.options.applicationServerKey;
+      const sameKey = oldKey && key && b64bytes(key).join() === new Uint8Array(oldKey).join();
+      if (old) {  // turning off, or signed up with a key the display no longer uses: start again with the right one
+        client.publish(await pushTopic(old.endpoint), "", true);
+        await old.unsubscribe();
+        if (sameKey) {
+          pushMsg("Phone alerts are off on this device.");
+          return refreshPush();
+        }
+      }
+      if (!key) {
+        pushMsg("The display has not shared its notification key yet. It needs the new firmware.");
+        return;
+      }
+      if ((await Notification.requestPermission()) !== "granted") {
+        pushMsg("Notifications are blocked. Allow them for Titan in Settings, then try again.");
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64bytes(key)});
+      const j = sub.toJSON();
+      const ok = client.publish(await pushTopic(j.endpoint), JSON.stringify({e: j.endpoint, p: j.keys.p256dh, a: j.keys.auth}), true);
+      pushMsg(ok ? "Phone alerts are on. The display will notify this device when a warning starts or clears."
+                 : "Could not reach the display. Try again.");
+      refreshPush();
+    } catch (e) {
+      pushMsg("Could not turn alerts on: " + (e && e.message ? e.message : e));
+    }
+  };
+  // Demo: this page shows three made-up warnings as notifications itself. Needs no display or broker.
+  $("m-demo").onclick = async () => {
+    const msg = (t) => { $("demo-msg").textContent = t; };
+    try {
+      const ios = /iPhone|iPad/.test(navigator.userAgent);
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || (ios && !navigator.standalone)) {
+        msg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open Titan Test from the Home Screen and tap this again."
+                : "This browser cannot show notifications.");
+        return;
+      }
+      if ((await Notification.requestPermission()) !== "granted") {
+        msg("Notifications are blocked. Allow them for Titan Test in Settings > Notifications, then try again.");
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const now = Math.floor(Date.now() / 1000);
+      const demo = [
+        ["low_pf", "Demo: Low power factor", "Low power factor 0.78 at 12.4 kVA"],
+        ["v_high", "Demo: Voltage high", "Voltage high: R 258 V"],
+        ["unbalance", "Demo: Load unbalance", "Load unbalance 31 % (R 38, Y 22, B 21 A)"],
+      ];
+      const real = S.alerts;
+      onAlerts({a: demo.map(([k, , x]) => ({k, x: x + " (demo)", s: now}))});
+      setTimeout(() => onAlerts({a: real}), 60000);
+      demo.forEach(([tag, title, body], i) =>
+        setTimeout(() => reg.showNotification(title, {body, tag, icon: "icon-192.png", badge: "icon-192.png"}), i * 3000));
+      msg("Sending 3 demo notifications, 3 s apart. Keep the app open until the third one arrives.");
+    } catch (e) {
+      msg("Could not show notifications: " + (e && e.message ? e.message : e));
+    }
+  };
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").then(refreshPush, () => {});
   }
 
   // ---------- connection settings ----------
@@ -803,15 +931,18 @@
     if (client) client.stop();
     client = null;
     clearInterval(demoTimer);
-    Object.assign(S, {demo: false, conn: "", status: "", at: 0, trend: [], days: [], live: null});
+    Object.assign(S, {demo: false, conn: "", status: "", at: 0, trend: [], days: [], live: null, alerts: [], vapid: ""});
+    renderAlerts();
   }
   function connect(c) {
     stopAll();
     const id = c.id.trim();
+    curId = id;
     client = new window.MqttLite(c.url.trim(), {
       username: c.user,
       password: c.pass,
-      topics: ["titan/" + id + "/live", "titan/" + id + "/days", "titan/" + id + "/status"],
+      topics: ["titan/" + id + "/live", "titan/" + id + "/days", "titan/" + id + "/status",
+               "titan/" + id + "/alerts", "titan/" + id + "/vapid"],
       onMessage,
       onState: (st, why) => {
         S.conn = st;
@@ -863,6 +994,7 @@
       d.push([day, k % 9 === 3 ? 0.4 : 0, +(2.6 * cloud).toFixed(2), +(0.48 * cloud).toFixed(3)]);
     }
     onDays({d});
+    onAlerts({a: [{k: "low_pf", x: "Low power factor 0.82 at 3.1 kVA (demo)", s: Math.floor(Date.now() / 1000) - 840}]});
     let e = d.reduce((s, r) => s + r[2], 0) + 151.6, kvah = e * 1.04, t = 0;
     const tick = () => {
       t++;

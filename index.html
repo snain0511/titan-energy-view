@@ -6,10 +6,14 @@
 <meta name="theme-color" content="#EEF3FA">
 <meta name="robots" content="noindex">
 <title>Titan · Energy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Titan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1796978904">
 </head>
 <body>
 <header class="top">
@@ -31,6 +35,8 @@
   <button type="button" id="edit-done">Done</button>
 </div>
 
+<section class="alerts" id="alerts" aria-live="polite" hidden></section>
+
 <main class="dash" id="dash"></main>
 
 <footer class="foot">Read-only view. Nothing here can change the display or the meter.</footer>
@@ -43,6 +49,12 @@
       <button class="round" type="button" data-close aria-label="Close menu">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
+    </div>
+    <div class="pushbox">
+      <button type="button" class="soft" id="m-push">Turn on phone alerts</button>
+      <p class="pmsg" id="push-msg">Get a notification when the display raises a warning.</p>
+      <button type="button" class="soft" id="m-demo">Show demo notifications</button>
+      <p class="pmsg" id="demo-msg">Shows three made-up warnings on this phone. Works without the display.</p>
     </div>
     <div class="tiles" id="menu-tiles"></div>
     <div class="dev">
@@ -89,7 +101,7 @@
   </form>
 </dialog>
 
-<script src="mqtt-lite.js"></script>
-<script src="app.js"></script>
+<script src="mqtt-lite.js?v=1796978904"></script>
+<script src="app.js?v=1796978904"></script>
 </body>
 </html>

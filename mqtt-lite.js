@@ -1,6 +1,7 @@
 /*
- * Minimal MQTT 3.1.1 client over WebSocket, read-only: it connects, subscribes and receives.
- * It has no publish function on purpose: the web page can never send anything to the display.
+ * Minimal MQTT 3.1.1 client over WebSocket: it connects, subscribes and receives. Its one publish is
+ * used only to leave this phone's notification address for the display (titan/<id>/push/<key>);
+ * the broker lets the viewer login publish nowhere else, so the page still cannot control anything.
  */
 (function () {
   "use strict";
@@ -65,6 +66,7 @@
       };
       ws.onmessage = (ev) => this.data(new Uint8Array(ev.data));
       ws.onclose = () => {
+        this.up = false;
         clearInterval(this.ping);
         if (this.stopped) {
           return;
@@ -116,6 +118,7 @@
         }
         this.ws.send(packet(0x82, [0, 1, ...subs]));
         this.ping = setInterval(() => this.ws.send(new Uint8Array([0xC0, 0])), 20000);
+        this.up = true;
         this.o.onState("connected");
       } else if (type === 3) {  // PUBLISH
         const tl = (body[0] << 8) | body[1];
@@ -123,6 +126,13 @@
         const skip = ((head >> 1) & 3) ? 2 : 0;  // packet id, only for QoS 1 and 2
         this.o.onMessage(topic, dec.decode(body.subarray(2 + tl + skip)), !!(head & 1));
       }
+    }
+
+    /** QoS 0. Returns false when not connected. */
+    publish(topic, text, retain) {
+      if (!this.ws || this.ws.readyState !== 1 || !this.up) return false;
+      this.ws.send(packet(0x30 | (retain ? 1 : 0), [...str(topic), ...enc.encode(text)]));
+      return true;
     }
 
     stop() {
