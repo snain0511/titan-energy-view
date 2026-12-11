@@ -377,15 +377,15 @@
     '<svg class="flowsvg" viewBox="0 10 350 160" role="img" aria-label="Power flow between the solar plant, the meter and the building">' +
     '<path d="M86 48 C176 48 174 132 264 132" fill="none" stroke="#E3EBF7" stroke-width="12" stroke-linecap="round"/>' +
     '<path class="fl" d="M86 48 C176 48 174 132 264 132" fill="none" stroke-width="5" stroke-linecap="round"/>' +
-    '<circle cx="50" cy="48" r="36" fill="#EEF3FA"/>' +
-    '<path d="M37 66 V32 H63 V66 M31 66 H69 M43 39 H46 M54 39 H57 M43 47 H46 M54 47 H57 M47 66 V57 H53 V66" stroke="#0B1B33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle class="gnode" cx="50" cy="48" r="36" fill="#DBE7FE"/>' +
+    '<circle cx="62" cy="29" r="5" fill="#F59E0B"/>' +
+    '<path d="M33 60 L39 44 H67 L61 60 Z M36 52 H64 M48.3 44 L42.3 60 M57.7 44 L51.7 60 M47 60 V67 M42 67 H52" stroke="#1D4ED8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<rect x="148" y="70" width="54" height="40" rx="14" fill="#FFFFFF" stroke="#C9D7EE" stroke-width="1.5"/>' +
     '<rect x="161" y="79" width="28" height="12" rx="3" fill="none" stroke="#0B1B33" stroke-width="1.6"/>' +
     '<path d="M163 100 H187" stroke="#0B1B33" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<circle class="gnode" cx="300" cy="132" r="36" fill="#DBE7FE"/>' +
-    '<circle cx="312" cy="113" r="5" fill="#F59E0B"/>' +
-    '<path d="M283 144 L289 128 H317 L311 144 Z M286 136 H314 M298.3 128 L292.3 144 M307.7 128 L301.7 144 M297 144 V151 M292 151 H302" stroke="#1D4ED8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<text x="50" y="102" text-anchor="middle">Building</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Solar</text></svg></div></div>';
+    '<circle cx="300" cy="132" r="36" fill="#EEF3FA"/>' +
+    '<path d="M287 150 V116 H313 V150 M281 150 H319 M293 123 H296 M304 123 H307 M293 131 H296 M304 131 H307 M297 150 V141 H303 V150" stroke="#0B1B33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="50" y="102" text-anchor="middle">Solar</text><text x="175" y="128" text-anchor="middle">Meter</text><text x="300" y="84" text-anchor="middle">Building</text></svg></div></div>';
 
   function flowCard(c) {
     c.insertAdjacentHTML("beforeend", FLOW_HTML);
