@@ -20,7 +20,7 @@ self.addEventListener("push", (ev) => {
   } catch (e) {
     d = {body: ev.data ? ev.data.text() : ""};
   }
-  ev.waitUntil(self.registration.showNotification(d.title || "Titan", {
+  ev.waitUntil(self.registration.showNotification(d.title || "NOVA", {
     body: d.body || "",
     tag: d.tag || "titan",  // a newer alert of the same kind replaces the older one
     icon: "icon-192.png",

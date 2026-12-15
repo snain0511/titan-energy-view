@@ -1,5 +1,5 @@
 /*
- * Titan web view. Receives what the display publishes over MQTT and draws it. Read-only.
+ * NOVA web view (for the Titan meter display). Receives what the display publishes over MQTT and draws it. Read-only.
  *
  * Topics, with <id> the display ID:
  *   titan/<id>/live    every few seconds, retained: {t, day, hz, v[4], vll[4], a[4], kw[4], kvar[4], kva[4],
@@ -835,7 +835,7 @@
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         const ios = /iPhone|iPad/.test(navigator.userAgent);
-        pushMsg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open Titan from the Home Screen and turn alerts on there."
+        pushMsg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open NOVA from the Home Screen and turn alerts on there."
                     : "This browser cannot show notifications.");
         return;
       }
@@ -860,7 +860,7 @@
         return;
       }
       if ((await Notification.requestPermission()) !== "granted") {
-        pushMsg("Notifications are blocked. Allow them for Titan in Settings, then try again.");
+        pushMsg("Notifications are blocked. Allow them for NOVA in Settings, then try again.");
         return;
       }
       const reg = await navigator.serviceWorker.ready;
@@ -880,12 +880,12 @@
     try {
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       if (!("Notification" in window) || !("serviceWorker" in navigator) || (ios && !navigator.standalone)) {
-        msg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open Titan Test from the Home Screen and tap this again."
+        msg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open NOVA from the Home Screen and tap this again."
                 : "This browser cannot show notifications.");
         return;
       }
       if ((await Notification.requestPermission()) !== "granted") {
-        msg("Notifications are blocked. Allow them for Titan Test in Settings > Notifications, then try again.");
+        msg("Notifications are blocked. Allow them for NOVA in Settings > Notifications, then try again.");
         return;
       }
       const reg = await navigator.serviceWorker.ready;
